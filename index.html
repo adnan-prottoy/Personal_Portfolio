@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adnan — Global Logistics Operations System Builder</title>
+<meta name="description" content="Global Logistics Operations Specialist & Process Designer — 3+ years managing global air & ocean import operations, supporting US logistics from Bangladesh." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  color-scheme: dark;
+  --bg:#05070d;
+  --bg-2:#0a0e1a;
+  --panel:rgba(18,24,40,0.55);
+  --panel-solid:#0e1422;
+  --stroke:rgba(120,140,180,0.14);
+  --stroke-strong:rgba(120,160,220,0.30);
+  --text:#e8edf7;
+  --muted:#93a0bb;
+  --faint:#5e6b85;
+  --cyan:#22d3ee;
+  --blue:#3b82f6;
+  --indigo:#6366f1;
+  --teal:#2dd4bf;
+  --amber:#fbbf24;
+  --green:#34d399;
+  --glow:0 0 0 1px rgba(34,211,238,0.25), 0 18px 50px -12px rgba(34,211,238,0.30);
+  --radius:18px;
+  --maxw:1200px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* Ambient gradient backdrop */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(1100px 600px at 78% -8%, rgba(59,130,246,0.16), transparent 60%),
+    radial-gradient(900px 600px at 10% 8%, rgba(34,211,238,0.12), transparent 55%),
+    radial-gradient(800px 800px at 50% 120%, rgba(99,102,241,0.14), transparent 60%),
+    var(--bg);
+}
+/* faint grid */
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(120,150,200,0.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,150,200,0.045) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:radial-gradient(circle at 50% 0%,black,transparent 80%);
+}
+a{color:inherit;text-decoration:none}
+section{position:relative}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+header.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  transition:.35s ease;
+}
+header.nav .bar{
+  max-width:var(--maxw);margin:14px auto;padding:10px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--stroke);border-radius:14px;
+  background:rgba(8,12,22,0.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+header.nav.scrolled .bar{background:rgba(8,12,22,0.85);box-shadow:0 10px 40px -20px rgba(0,0,0,.8)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.brand .dot{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:0 0 14px var(--cyan)}
+.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:1.5px;text-transform:uppercase}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{font-size:13.5px;color:var(--muted);padding:8px 12px;border-radius:9px;transition:.2s;font-weight:500}
+.nav-links a:hover{color:var(--text);background:rgba(120,150,220,0.08)}
+.nav-cta{border:1px solid var(--stroke-strong)!important;color:var(--text)!important;background:linear-gradient(135deg,rgba(34,211,238,0.14),rgba(59,130,246,0.14))}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.burger span{width:22px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{padding:150px 0 70px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:48px;align-items:center}
+.status-pill{
+  display:inline-flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);
+  border:1px solid var(--stroke);background:var(--panel);backdrop-filter:blur(10px);
+  padding:7px 14px;border-radius:100px;margin-bottom:24px;letter-spacing:.3px
+}
+.status-pill .live{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.hero h1{
+  font-size:clamp(34px,5vw,58px);line-height:1.04;font-weight:800;letter-spacing:-1.4px;margin-bottom:18px;
+}
+.hero h1 .grad{background:linear-gradient(120deg,#fff 10%,var(--cyan) 55%,var(--blue) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .role-line{font-size:15px;color:var(--cyan);font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;font-family:var(--mono)}
+.hero p.sub{font-size:17px;color:var(--muted);max-width:540px;margin-bottom:14px}
+.hero .loc{font-size:14px;color:var(--faint);display:flex;align-items:center;gap:8px;margin-bottom:30px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:14.5px;
+  cursor:pointer;transition:.25s;border:1px solid transparent
+}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04121f;box-shadow:0 14px 38px -14px rgba(34,211,238,.7)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 48px -14px rgba(34,211,238,.85)}
+.btn-ghost{border-color:var(--stroke-strong);color:var(--text);background:var(--panel);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(120,150,220,0.1);transform:translateY(-2px)}
+
+/* world map card */
+.map-card{
+  border:1px solid var(--stroke);border-radius:22px;padding:20px;background:var(--panel);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);position:relative;overflow:hidden;
+  box-shadow:0 30px 80px -40px rgba(0,0,0,.9)
+}
+.map-card .mc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.map-card .mc-head .t{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--mono)}
+.map-card .mc-head .badge{font-size:11px;color:var(--green);border:1px solid rgba(52,211,153,.3);padding:3px 9px;border-radius:100px;background:rgba(52,211,153,.08)}
+.mapbox{position:relative;width:100%;aspect-ratio:2/1}
+.mapbox svg{width:100%;height:100%;display:block}
+.land{fill:rgba(130,160,210,0.16);stroke:rgba(150,180,235,0.40);stroke-width:.8}
+.node{filter:drop-shadow(0 0 6px currentColor)}
+.n-red{fill:#ff4d5e;color:#ff4d5e}
+.n-blue{fill:#3b82f6;color:#3b82f6}
+.n-yellow{fill:#fbbf24;color:#fbbf24}
+.node-ring{fill:none;stroke-width:1.6;opacity:.8;animation:ring 2.8s ease-out infinite}
+.r-red{stroke:#ff4d5e}.r-blue{stroke:#3b82f6}.r-yellow{stroke:#fbbf24}
+@keyframes ring{0%{r:5;opacity:.85}100%{r:22;opacity:0}}
+.arc{fill:none;stroke:url(#arcgrad);stroke-width:2;stroke-linecap:round;stroke-dasharray:8 400;animation:dash 3.6s linear infinite;opacity:.9}
+.arc2{stroke:url(#arcgrad2);stroke-width:1.5;opacity:.5}
+@keyframes dash{to{stroke-dashoffset:-408}}
+.map-label{font-family:var(--mono);font-size:13px;fill:#c8d4ec;font-weight:500}
+.map-legend{display:flex;flex-direction:column;gap:9px;margin-top:14px;font-size:12px;color:var(--muted)}
+.map-legend span{display:flex;align-items:center;gap:8px}
+.lg-dot{width:8px;height:8px;border-radius:50%}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:54px}
+.hstat{border:1px solid var(--stroke);border-radius:14px;padding:18px 16px;background:var(--panel);backdrop-filter:blur(10px)}
+.hstat .n{font-size:26px;font-weight:800;font-family:var(--mono);background:linear-gradient(120deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hstat .l{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ============================================================
+   SECTION SHELL
+   ============================================================ */
+.sec{padding:90px 0}
+.sec-tag{font-family:var(--mono);font-size:12.5px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.sec-tag::before{content:"";width:26px;height:1px;background:var(--cyan)}
+.sec-title{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-1px;margin-bottom:14px;line-height:1.1}
+.sec-intro{color:var(--muted);max-width:680px;font-size:16px;margin-bottom:42px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:start}
+.about-story p{color:var(--muted);margin-bottom:16px;font-size:15.5px}
+.about-story p strong{color:var(--text);font-weight:600}
+.about-side{display:flex;flex-direction:column;gap:14px}
+.about-card{border:1px solid var(--stroke);border-radius:16px;padding:20px;background:var(--panel);backdrop-filter:blur(12px)}
+.about-card h4{font-size:14px;color:var(--cyan);margin-bottom:8px;font-family:var(--mono);letter-spacing:.5px}
+.about-card p{font-size:14px;color:var(--muted)}
+.photo-slot{width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;position:relative}
+.photo-img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;border:1px solid var(--stroke);border-radius:16px}
+.photo-fallback{display:none;position:absolute;inset:0;border-radius:16px;border:1px dashed var(--stroke-strong);
+  align-items:center;justify-content:center;flex-direction:column;gap:8px;
+  background:linear-gradient(135deg,rgba(34,211,238,.05),rgba(59,130,246,.05));color:var(--faint);text-align:center;font-size:13px;padding:20px}
+.photo-fallback .ic{font-size:30px;opacity:.6}
+
+.principles{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.principles span{font-size:12.5px;color:var(--muted);border:1px solid var(--stroke);padding:7px 13px;border-radius:100px;background:rgba(120,150,220,0.05)}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.tl{position:relative;margin-top:10px;border-left:2px solid var(--stroke);padding-left:0}
+.tl-item{position:relative;padding:0 0 14px 34px;margin-bottom:6px}
+.tl-item::before{content:"";position:absolute;left:-7px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.6)}
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;
+  border:1px solid var(--stroke);border-radius:14px;padding:16px 18px;background:var(--panel);backdrop-filter:blur(10px);transition:.25s}
+.tl-head:hover{border-color:var(--stroke-strong);background:rgba(120,150,220,0.07)}
+.tl-head .lft{display:flex;flex-direction:column;gap:3px}
+.tl-head .role{font-weight:700;font-size:16px}
+.tl-head .meta{font-size:12.5px;color:var(--faint);font-family:var(--mono)}
+.tl-head .chev{color:var(--cyan);transition:.3s;font-size:18px}
+.tl-item.open .chev{transform:rotate(90deg)}
+.tl-body{max-height:0;overflow:hidden;transition:max-height .45s ease;padding:0 18px}
+.tl-item.open .tl-body{max-height:620px;padding:16px 18px 4px}
+.tl-body p{color:var(--muted);font-size:14.5px;margin-bottom:12px}
+.fn-grid{display:flex;flex-wrap:wrap;gap:8px}
+.fn-grid span{font-size:12px;color:var(--text);border:1px solid var(--stroke);background:rgba(34,211,238,.06);padding:6px 11px;border-radius:9px}
+
+/* ============================================================
+   CAPABILITY DASHBOARD
+   ============================================================ */
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.cap{border:1px solid var(--stroke);border-radius:16px;padding:18px;background:var(--panel);backdrop-filter:blur(12px);
+  transition:.3s;cursor:default;position:relative;overflow:hidden}
+.cap::after{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;background:linear-gradient(135deg,rgba(34,211,238,.5),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.3s}
+.cap:hover{transform:translateY(-4px)}
+.cap:hover::after{opacity:1}
+.cap .ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cap .name{font-weight:700;font-size:15px}
+.cap .tier{font-size:10.5px;font-family:var(--mono);padding:3px 8px;border-radius:7px;letter-spacing:.5px}
+.t-adv{color:var(--green);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
+.t-prof{color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3)}
+.t-work{color:var(--amber);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3)}
+.cap .bar{height:6px;border-radius:6px;background:rgba(120,150,220,.12);overflow:hidden;margin-bottom:12px}
+.cap .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width 1.1s ease}
+.cap .rows{display:flex;flex-direction:column;gap:6px}
+.cap .row{display:flex;justify-content:space-between;font-size:12.5px}
+.cap .row b{color:var(--muted);font-weight:500}
+.cap .row span{color:var(--text);font-family:var(--mono)}
+
+/* ============================================================
+   PROCESS / WORKFLOWS
+   ============================================================ */
+.flow-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.flow-tab{font-size:13px;color:var(--muted);border:1px solid var(--stroke);background:var(--panel);padding:9px 15px;border-radius:10px;cursor:pointer;transition:.2s;font-weight:500}
+.flow-tab.active{color:#04121f;background:linear-gradient(135deg,var(--cyan),var(--blue));border-color:transparent;font-weight:600}
+.flow-panel{display:none}
+.flow-panel.active{display:block;animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.flow-canvas{border:1px solid var(--stroke);border-radius:18px;background:var(--panel);backdrop-filter:blur(12px);padding:28px 22px;overflow-x:auto}
+.flow{display:flex;align-items:stretch;gap:0;min-width:max-content}
+.fnode{min-width:150px;max-width:170px;border:1px solid var(--stroke-strong);border-radius:13px;padding:14px;background:linear-gradient(160deg,rgba(18,26,44,.9),rgba(12,18,32,.9));position:relative}
+.fnode .step{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:1px}
+.fnode .ti{font-weight:600;font-size:13.5px;margin:5px 0 5px}
+.fnode .de{font-size:11.5px;color:var(--faint);line-height:1.45}
+.farrow{display:flex;align-items:center;color:var(--cyan);font-size:22px;padding:0 6px;flex-shrink:0}
+.flow-impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:20px}
+.imp{border:1px solid var(--stroke);border-radius:13px;padding:16px;background:rgba(52,211,153,.05)}
+.imp .n{font-size:22px;font-weight:800;font-family:var(--mono);color:var(--green)}
+.imp .l{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* charts */
+.chart-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:30px}
+.chart-card{border:1px solid var(--stroke);border-radius:16px;padding:20px;background:var(--panel);backdrop-filter:blur(12px)}
+.chart-card h4{font-size:14px;margin-bottom:4px}
+.chart-card .cs{font-size:12px;color:var(--faint);margin-bottom:14px;font-family:var(--mono)}
+.chart-holder{position:relative;height:260px}
+
+/* ============================================================
+   BUSINESS THINKING
+   ============================================================ */
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.biz{border:1px solid var(--stroke);border-radius:16px;padding:22px;background:var(--panel);backdrop-filter:blur(12px);transition:.3s}
+.biz:hover{transform:translateY(-3px);border-color:var(--stroke-strong)}
+.biz .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(59,130,246,.16));border:1px solid var(--stroke-strong)}
+.biz h4{font-size:16px;margin-bottom:8px}
+.biz p{font-size:13.5px;color:var(--muted)}
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.proj{border:1px solid var(--stroke);border-radius:16px;padding:24px;background:var(--panel);backdrop-filter:blur(12px);transition:.3s;position:relative;overflow:hidden}
+.proj::after{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;background:linear-gradient(135deg,rgba(34,211,238,.5),transparent 45%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.3s}
+.proj:hover{transform:translateY(-4px)}
+.proj:hover::after{opacity:1}
+.proj .pt{display:flex;align-items:center;gap:13px;margin-bottom:4px}
+.proj .pic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(59,130,246,.16));border:1px solid var(--stroke-strong)}
+.proj h4{font-size:17px;line-height:1.2}
+.proj .ptag{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;margin:0 0 16px 55px;display:block}
+.proj ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.proj li{font-size:13.5px;color:var(--muted);padding-left:22px;position:relative;line-height:1.5}
+.proj li::before{content:"→";position:absolute;left:0;color:var(--cyan);font-weight:700}
+.proj li b{color:var(--text);font-weight:600}
+@media(max-width:760px){.proj-grid{grid-template-columns:1fr}.proj .ptag{margin-left:0}}
+
+/* ============================================================
+   STATS DASHBOARD
+   ============================================================ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.statc{border:1px solid var(--stroke);border-radius:16px;padding:24px 20px;background:var(--panel);backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.statc::before{content:"";position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.2),transparent 70%)}
+.statc .n{font-size:38px;font-weight:800;font-family:var(--mono);background:linear-gradient(120deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.statc .l{font-size:13px;color:var(--muted);margin-top:4px}
+.approx-note{font-size:12px;color:var(--faint);margin-top:16px;font-style:italic}
+
+/* ============================================================
+   LEADERSHIP
+   ============================================================ */
+.lead-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.lead{border:1px solid var(--stroke);border-radius:16px;padding:20px;background:var(--panel);backdrop-filter:blur(12px);transition:.3s}
+.lead:hover{transform:translateY(-3px);border-color:var(--stroke-strong)}
+.lead .num{font-family:var(--mono);font-size:13px;color:var(--cyan)}
+.lead h4{font-size:15.5px;margin:8px 0 7px}
+.lead p{font-size:13.5px;color:var(--muted)}
+
+/* ============================================================
+   CERTIFICATIONS
+   ============================================================ */
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.cert{border:1px solid var(--stroke);border-radius:16px;padding:20px;background:var(--panel);backdrop-filter:blur(12px);display:flex;gap:14px;align-items:flex-start;transition:.3s;cursor:pointer;color:inherit}
+.cert:hover{transform:translateY(-3px);border-color:var(--stroke-strong);box-shadow:var(--glow)}
+.cert-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.cert-tags .st{margin-top:0}
+.cert-view{color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3)}
+.cert .badge{width:44px;height:44px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(59,130,246,.16));border:1px solid var(--stroke-strong)}
+.cert h4{font-size:14.5px}
+.cert .iss{font-size:12px;color:var(--faint);font-family:var(--mono);margin-top:3px}
+.cert .st{font-size:11px;margin-top:7px;display:inline-block;padding:2px 8px;border-radius:6px}
+.st-done{color:var(--green);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
+.st-prog{color:var(--amber);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3)}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact-card{border:1px solid var(--stroke);border-radius:22px;padding:42px;background:var(--panel);backdrop-filter:blur(16px);
+  display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
+.contact-left h3{font-size:26px;font-weight:800;letter-spacing:-.6px;margin-bottom:10px}
+.contact-left p{color:var(--muted);font-size:15px;margin-bottom:20px}
+.avail{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--green);border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.07);padding:7px 14px;border-radius:100px}
+.contact-links{display:flex;flex-direction:column;gap:12px}
+.clink{display:flex;align-items:center;gap:14px;border:1px solid var(--stroke);border-radius:13px;padding:15px 18px;background:rgba(120,150,220,0.04);transition:.25s}
+.clink:hover{transform:translateX(4px);border-color:var(--stroke-strong);background:rgba(120,150,220,0.09)}
+.clink .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(59,130,246,.16))}
+.clink .tx{display:flex;flex-direction:column}
+.clink .tx b{font-size:14px}
+.clink .tx small{font-size:12px;color:var(--faint);font-family:var(--mono)}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{border-top:1px solid var(--stroke);padding:36px 0;margin-top:40px}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.foot .l{font-size:13px;color:var(--faint)}
+.foot .r{display:flex;gap:18px;font-size:13px;color:var(--muted)}
+.foot .r a:hover{color:var(--cyan)}
+
+/* placeholder highlight */
+.ph{color:var(--amber);border-bottom:1px dashed rgba(251,191,36,.5)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:980px){
+  .hero-grid,.about-grid,.contact-card,.chart-grid{grid-template-columns:1fr}
+  .hero-stats,.stat-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .burger{display:flex}
+  .nav-links.mobile-open{display:flex;position:absolute;top:72px;right:14px;left:14px;flex-direction:column;
+    background:rgba(8,12,22,0.97);border:1px solid var(--stroke);border-radius:14px;padding:14px;backdrop-filter:blur(16px)}
+  .nav-links.mobile-open a{padding:12px}
+}
+@media(max-width:560px){
+  .hero{padding:120px 0 50px}
+  .hero-stats,.stat-grid{grid-template-columns:1fr 1fr}
+  .contact-card{padding:26px}
+  .sec{padding:64px 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<header class="nav" id="nav">
+  <div class="bar">
+    <a class="brand" href="#top">
+      <span class="dot"></span>
+      <span>Adnan Azam Prottoy<small>Air &amp; Ocean Import Specialist</small></span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#process">Process</a>
+      <a href="#projects">Projects</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#leadership">Leadership</a>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+    <div class="burger" id="burger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-left">
+      <div class="status-pill"><span class="live"></span> Available for global &amp; relocation-based logistics roles</div>
+      <div class="role-line">Freight Forwarding · Operations · Business Development</div>
+      <h1><span class="grad">Global Freight Forwarding Specialist</span> — Air &amp; Ocean Import</h1>
+      <p class="sub">3+ years driving business development and operational excellence in global freight forwarding — onboarding key accounts, standardizing operations, and scaling reliable service delivery for U.S. clients.</p>
+      <p class="loc">📍 Based in Dhaka, Bangladesh · Open to international relocation (visa sponsorship)</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary">Start a conversation →</a>
+        <a href="resume.pdf" target="_blank" rel="noopener" class="btn btn-ghost" id="resumeBtn">⬇ Download Resume</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="hstat"><div class="n" data-count="3" data-suffix="+">0</div><div class="l">Years in Ops</div></div>
+        <div class="hstat"><div class="n" data-count="12000" data-suffix="+" data-fmt="k">0</div><div class="l">Shipments</div></div>
+        <div class="hstat"><div class="n" data-count="20" data-suffix="+">0</div><div class="l">Origin Markets</div></div>
+        <div class="hstat"><div class="n" data-count="14" data-suffix="">0</div><div class="l">Team Led</div></div>
+      </div>
+    </div>
+
+    <!-- WORLD MAP CARD -->
+    <div class="map-card reveal">
+      <div class="mc-head">
+        <span class="t">Operational Coverage</span>
+        <span class="badge">● LIVE LANES</span>
+      </div>
+      <div class="mapbox">
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="World operations map">
+          <defs>
+            <linearGradient id="arcgrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff4d5e"/><stop offset="55%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+            <linearGradient id="arcgrad2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ff4d5e"/>
+            </linearGradient>
+          </defs>
+          <!-- simplified but recognizable continents (equirectangular) -->
+          <g class="land">
+            <!-- North America -->
+            <path d="M150 80 Q220 62 270 78 L300 96 Q318 112 300 130 L286 150 Q268 168 250 162 L246 188 Q252 214 230 224 L210 210 Q196 180 196 150 L176 138 Q150 124 150 100 Z"/>
+            <!-- Central America -->
+            <path d="M230 224 L262 246 L300 286 L286 300 L256 268 L228 240 Z"/>
+            <!-- South America -->
+            <path d="M300 286 Q344 270 366 300 L372 346 Q360 396 332 420 L312 410 Q300 360 304 326 L296 300 Z"/>
+            <!-- Europe -->
+            <path d="M486 96 Q536 86 566 100 L560 124 Q540 140 520 134 L498 142 Q482 130 480 112 Z"/>
+            <!-- Africa -->
+            <path d="M500 156 Q566 146 600 168 L606 220 Q592 286 560 326 L536 320 Q512 270 506 226 L496 190 Z"/>
+            <!-- Asia -->
+            <path d="M576 92 Q700 70 820 96 L862 130 Q850 176 800 188 L740 196 Q672 196 624 176 L592 150 Q574 122 576 100 Z"/>
+            <!-- India -->
+            <path d="M690 188 L742 192 L728 244 L706 256 L692 220 Z"/>
+            <!-- SE Asia -->
+            <path d="M790 200 L838 206 L852 236 L818 250 L792 226 Z"/>
+            <!-- Australia -->
+            <path d="M822 300 Q876 292 906 318 L898 352 Q862 374 826 364 L812 336 Z"/>
+          </g>
+
+          <!-- primary-lane arcs (USA hub -> primary lanes) -->
+          <path class="arc" d="M215 150 Q500 18 800 158"/>
+          <path class="arc" d="M215 150 Q252 240 338 300" style="animation-delay:.9s"/>
+          <path class="arc" d="M215 150 Q188 110 205 108" style="animation-delay:1.5s"/>
+          <!-- origin / partner regions -> USA hub -->
+          <path class="arc arc2" d="M525 118 Q370 60 215 150" style="animation-delay:.3s"/>
+          <path class="arc arc2" d="M555 240 Q380 320 215 150" style="animation-delay:.7s"/>
+          <path class="arc arc2" d="M712 216 Q450 70 215 150" style="animation-delay:1.1s"/>
+          <path class="arc arc2" d="M820 226 Q520 360 215 150" style="animation-delay:1.6s"/>
+          <path class="arc arc2" d="M862 330 Q520 430 215 150" style="animation-delay:2.0s"/>
+
+          <!-- OPERATING BASE — USA (red) -->
+          <circle class="node-ring r-red" cx="215" cy="150" r="5"/>
+          <circle class="node n-red" cx="215" cy="150" r="8"/>
+          <text class="map-label" x="215" y="138" text-anchor="middle">USA</text>
+
+          <!-- PRIMARY LANES (blue): Canada, South America, Asia -->
+          <circle class="node-ring r-blue" cx="205" cy="105" r="5" style="animation-delay:.4s"/>
+          <circle class="node n-blue" cx="205" cy="105" r="6"/>
+          <circle class="node-ring r-blue" cx="338" cy="300" r="5" style="animation-delay:.8s"/>
+          <circle class="node n-blue" cx="338" cy="300" r="6"/>
+          <circle class="node-ring r-blue" cx="800" cy="158" r="5" style="animation-delay:1.2s"/>
+          <circle class="node n-blue" cx="800" cy="158" r="6"/>
+
+          <!-- ORIGIN / PARTNER REGIONS (yellow): Europe, Africa, India, SE Asia, Australia -->
+          <circle class="node n-yellow" cx="525" cy="118" r="5"/>
+          <circle class="node n-yellow" cx="555" cy="240" r="5"/>
+          <circle class="node n-yellow" cx="712" cy="216" r="5"/>
+          <circle class="node n-yellow" cx="820" cy="226" r="5"/>
+          <circle class="node n-yellow" cx="862" cy="330" r="5"/>
+        </svg>
+      </div>
+      <div class="map-legend">
+        <span><i class="lg-dot" style="background:#ff4d5e"></i> Operating base — USA</span>
+        <span><i class="lg-dot" style="background:#3b82f6"></i> Primary lanes — USA, Canada, S. America, Asia</span>
+        <span><i class="lg-dot" style="background:#fbbf24"></i> Origin / partner regions</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">01 — About</div>
+      <h2 class="sec-title">From engineering precision to operations at global scale</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-story reveal">
+        <p>My path into logistics started with an <strong>engineering background</strong>. That training shaped how I think: break a complex system into components, find where it fails, and design a repeatable fix. I didn't realize it at the time, but that's exactly what global supply chains demand.</p>
+        <p>I moved into freight forwarding and found a field where <strong>systems thinking creates real, measurable impact</strong>. A single mis-routed arrival notice or a delayed customs filing ripples across an entire shipment lane. Tightening those processes — making them faster, cleaner, and harder to get wrong — became something I genuinely enjoy.</p>
+        <p>Over <strong>3+ years at Zenov BPO Ltd. delivering offshore freight-forwarding services to U.S. clients</strong>, I've coordinated <strong>12,000+ air and ocean import shipments</strong> across 20+ origin markets — handling arrival notices, in-bond and cross-border (TE/IE) moves, 7512 documentation, customs and terminal coordination, terminal payments, warehouse transfers, and the customer communication that holds it all together. I now lead a <strong>14-person operations team</strong>, owning account onboarding and SLA performance across the desk.</p>
+        <p>What drives me is the <strong>business and operational side together</strong>: onboarding new accounts, finalizing competitive pricing, turning ad-hoc work into SOPs, and replacing manual reporting with 20+ live dashboards. I think like an operator who builds durable systems — and, over time, wants to lead and scale the teams and businesses that run them.</p>
+        <p>I'm a continuous learner with a <strong>founder's mindset</strong>: I take ownership, I question weak processes, and I look for the version of any workflow that scales. (Back-to-back Best Performer of the Year, 2024 &amp; 2025.)</p>
+        <div class="principles">
+          <span>Systems thinking</span><span>Process ownership</span><span>Standardization</span>
+          <span>Data-driven decisions</span><span>Continuous improvement</span><span>Cross-time-zone delivery</span>
+        </div>
+      </div>
+      <div class="about-side reveal">
+        <div class="photo-slot" id="photoSlot">
+          <img src="profile.jpg" alt="Adnan Azam Prottoy" class="photo-img" onerror="this.style.display='none';document.getElementById('photoFallback').style.display='flex'"/>
+          <div class="photo-fallback" id="photoFallback">
+            <div class="ic">🖼️</div>
+            <div>Save your photo as <b>profile.jpg</b> in this folder to display it here</div>
+          </div>
+        </div>
+        <div class="about-card">
+          <h4>// FOCUS</h4>
+          <p>Global air &amp; ocean import operations, process design, and operational KPI reporting.</p>
+        </div>
+        <div class="about-card">
+          <h4>// WORKING STYLE</h4>
+          <p>Document everything, measure what matters, automate the repetitive, and build for the person who comes after me.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EXPERIENCE TIMELINE ===================== -->
+<section class="sec" id="experience">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">02 — Experience</div>
+      <h2 class="sec-title">Operational scope &amp; responsibilities</h2>
+      <p class="sec-intro">A 3+ year progression across the core functions of a freight-forwarding import operation. Click any role to expand the detail.</p>
+    </div>
+    <div class="tl reveal" id="timeline"></div>
+  </div>
+</section>
+
+<!-- ===================== CAPABILITY DASHBOARD ===================== -->
+<section class="sec" id="capabilities">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">03 — Capability Dashboard</div>
+      <h2 class="sec-title">Operations capability matrix</h2>
+      <p class="sec-intro">Self-assessed proficiency across the import operations stack. Tiers reflect hands-on ownership, not certifications. Levels are approximate.</p>
+    </div>
+    <div class="cap-grid reveal" id="capGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== PROCESS SHOWCASE ===================== -->
+<section class="sec" id="process">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">04 — Process Improvement</div>
+      <h2 class="sec-title">Workflows I design &amp; run</h2>
+      <p class="sec-intro">I map every recurring operation into a documented, repeatable workflow — then look for the step that can be removed, standardized, or automated.</p>
+    </div>
+    <div class="reveal">
+      <div class="flow-tabs" id="flowTabs"></div>
+      <div id="flowPanels"></div>
+    </div>
+
+    <div class="chart-grid reveal">
+      <div class="chart-card">
+        <h4>Operational Throughput &amp; Accuracy</h4>
+        <div class="cs">// before vs. after process standardization — illustrative</div>
+        <div class="chart-holder"><canvas id="chartThroughput"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h4>Where The Time Goes</h4>
+        <div class="cs">// operational time allocation</div>
+        <div class="chart-holder"><canvas id="chartMix"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section class="sec" id="projects">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">05 — Projects &amp; Initiatives</div>
+      <h2 class="sec-title">Projects I've led end to end</h2>
+      <p class="sec-intro">Representative bodies of work from my time at Zenov BPO Ltd. — each one a recurring operation I helped design, document, and run.</p>
+    </div>
+    <div class="proj-grid reveal" id="projGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== BUSINESS THINKING ===================== -->
+<section class="sec" id="business">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">06 — Business Thinking</div>
+      <h2 class="sec-title">How I approach building operations</h2>
+      <p class="sec-intro">Operations isn't just executing tasks — it's designing the machine that executes them reliably at scale.</p>
+    </div>
+    <div class="biz-grid reveal" id="bizGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== METRICS DASHBOARD ===================== -->
+<section class="sec" id="metrics">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">07 — Operations Snapshot</div>
+      <h2 class="sec-title">By the numbers</h2>
+      <p class="sec-intro">A snapshot of operational scope across the last 3+ years.</p>
+    </div>
+    <div class="stat-grid reveal" id="statGrid"></div>
+    <p class="approx-note reveal">* Figures reflect documented scope across 2.5+ years at Zenov BPO Ltd. Accuracy / SLA shown as an approximate sustained level.</p>
+  </div>
+</section>
+
+<!-- ===================== LEADERSHIP ===================== -->
+<section class="sec" id="leadership">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">08 — Leadership</div>
+      <h2 class="sec-title">Leading from operational depth</h2>
+      <p class="sec-intro">As Assistant Team Leader I learned that the best operators make their teams independent — through training, clear documentation, and decisions made close to the work.</p>
+    </div>
+    <div class="lead-grid reveal" id="leadGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== CERTIFICATIONS ===================== -->
+<section class="sec" id="certs">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="sec-tag">09 — Certifications &amp; Learning</div>
+      <h2 class="sec-title">Continuous learning</h2>
+      <p class="sec-intro reveal">Industry certifications and ongoing professional development across freight forwarding, supply chain, and operating systems.</p>
+    </div>
+    <div class="cert-grid reveal" id="certGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section class="sec" id="contact">
+  <div class="wrap reveal">
+    <div class="sec-tag">10 — Contact</div>
+    <h2 class="sec-title">Let's talk operations</h2>
+    <div class="contact-card" style="margin-top:24px">
+      <div class="contact-left">
+        <span class="avail"><span class="live" style="position:relative;width:8px;height:8px;border-radius:50%;background:var(--green)"></span> Open to global &amp; relocation-based roles</span>
+        <h3 style="margin-top:18px">Ready to build reliable operations for your lanes.</h3>
+        <p>Whether you're a freight forwarder scaling import operations or building a remote ops team — I'd be glad to discuss how I can contribute.</p>
+      </div>
+      <div class="contact-links">
+        <a class="clink" href="https://www.linkedin.com/in/adnan-azam-prottoy-094a10338/" target="_blank" rel="noopener">
+          <span class="ic">in</span><span class="tx"><b>LinkedIn</b><small>linkedin.com/in/adnan-azam-prottoy</small></span>
+        </a>
+        <a class="clink" href="mailto:aaprottoy@gmail.com">
+          <span class="ic">✉</span><span class="tx"><b>Email</b><small>aaprottoy@gmail.com</small></span>
+        </a>
+        <a class="clink" href="tel:+8801559081888">
+          <span class="ic">📞</span><span class="tx"><b>Phone / WhatsApp</b><small>+880 1559 081888</small></span>
+        </a>
+        <a class="clink" href="resume.pdf" target="_blank" rel="noopener" id="resumeBtn2">
+          <span class="ic">⬇</span><span class="tx"><b>Download Resume</b><small>PDF · opens in new tab</small></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap foot">
+    <div class="l">© <span id="yr"></span> Adnan Azam Prottoy · Global Freight Forwarding Specialist</div>
+    <div class="r">
+      <a href="#about">About</a><a href="#experience">Experience</a><a href="#process">Process</a><a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const TIMELINE = [
+  {role:"Assistant Team Leader — Customer Service & Operations", meta:"Zenov BPO Ltd. · Jan 2026 – Present", desc:"Lead a 14-person freight operations team — directing daily stand-ups, owning new-account onboarding (SOPs + workflow setup), and serving as primary escalation point across 20+ origin markets while sustaining ~100% documentation and SLA accuracy.", fns:["Team Leadership","Account Onboarding","Exception Management","KPI Reporting","Process Documentation"]},
+  {role:"Air Import Operations", meta:"Air freight · Arrival notices · Documentation", desc:"Managed end-to-end air import handling: arrival notices, documentation accuracy, customs and terminal coordination, and timely delivery orders to keep transit times tight.", fns:["Arrival Notices","Delivery Orders","Customs Coordination","Documentation"]},
+  {role:"Ocean Import Operations", meta:"FCL/LCL · In-bond · Drayage", desc:"Handled ocean import flows including in-bond moves (7512), drayage scheduling, terminal and carrier coordination, and exception handling on delays and holds.", fns:["In-Bond / 7512","Drayage","Terminal Coordination","Exception Management"]},
+  {role:"Dispatch & Crossborder", meta:"Routing · Crossborder moves", desc:"Coordinated dispatch and crossborder movements — sequencing pickups, deliveries, and handoffs while communicating proactively with carriers and customers.", fns:["Dispatch","Crossborder","Carrier Communication"]},
+  {role:"Customer Service & Key Account Management", meta:"CS · KAM", desc:"Served as the operational point of contact for accounts — providing status visibility, resolving issues quickly, and protecting the relationship through clear, proactive updates.", fns:["Customer Service","KAM","Exception Management"]},
+  {role:"Finance Operations — Invoice Processing, AP & AR", meta:"Invoicing · AP · AR", desc:"Processed invoices and supported accounts payable and receivable — reconciling charges, validating vendor billing, and keeping the financial side of operations accurate.", fns:["Invoice Processing","Accounts Payable","Accounts Receivable","Vendor Management"]},
+  {role:"Customs, Terminal & Carrier Coordination", meta:"Compliance · Stakeholders", desc:"Coordinated across customs brokers, terminals, and carriers to clear shipments cleanly — managing 1C, 1D, 1F entry types and resolving documentation gaps before they caused delays.", fns:["Customs Coordination","Terminal Coordination","Carrier Communication","Vendor Management"]},
+  {role:"Process Design, Automation & Reporting", meta:"SOPs · Dashboards · Automation", desc:"Built SOPs, Google Sheets dashboards, and lightweight automations to standardize recurring work, surface KPIs, and reduce manual effort across the team.", fns:["Process Documentation","Automation","KPI Reporting","Operational SOP Development"]}
+];
+
+const CAPS = [
+  {name:"Air Import", tier:"Advanced", lvl:90, proj:"3+ yrs", impact:"Faster cycle times"},
+  {name:"Ocean Import", tier:"Advanced", lvl:90, proj:"3+ yrs", impact:"Fewer delay holds"},
+  {name:"In-Bond / 7512", tier:"Proficient", lvl:80, proj:"Regular", impact:"Compliant moves"},
+  {name:"1C / 1D / 1F Entries", tier:"Proficient", lvl:78, proj:"Regular", impact:"Clean clearances"},
+  {name:"Delivery Orders", tier:"Advanced", lvl:88, proj:"Daily", impact:"On-time DO release"},
+  {name:"Arrival Notices", tier:"Advanced", lvl:90, proj:"Daily", impact:"Zero missed notices"},
+  {name:"Customs Coordination", tier:"Proficient", lvl:82, proj:"3+ yrs", impact:"Fewer doc gaps"},
+  {name:"Drayage", tier:"Proficient", lvl:80, proj:"Regular", impact:"Tighter scheduling"},
+  {name:"Terminal Coordination", tier:"Proficient", lvl:80, proj:"3+ yrs", impact:"Reduced demurrage risk"},
+  {name:"Customer Service", tier:"Advanced", lvl:88, proj:"3+ yrs", impact:"Higher visibility"},
+  {name:"Documentation", tier:"Advanced", lvl:90, proj:"Daily", impact:"Audit-ready files"},
+  {name:"Exception Handling", tier:"Advanced", lvl:86, proj:"Daily", impact:"Faster resolution"},
+  {name:"Process Improvement", tier:"Advanced", lvl:88, proj:"Ongoing", impact:"Standardized work"},
+  {name:"KPI Reporting", tier:"Proficient", lvl:84, proj:"Weekly", impact:"Decision-ready data"},
+  {name:"SOP Development", tier:"Advanced", lvl:86, proj:"25+ docs", impact:"Repeatable ops"}
+];
+
+const FLOWS = {
+  "Ocean Import": [
+    {step:"01", ti:"Pre-Arrival", de:"Receive ISF / booking, validate docs & HBL/MBL match"},
+    {step:"02", ti:"Arrival Notice", de:"Issue AN to customer, confirm charges & free time"},
+    {step:"03", ti:"Customs", de:"Coordinate broker clearance, manage 1C/in-bond if needed"},
+    {step:"04", ti:"Terminal / Drayage", de:"Schedule pickup, avoid demurrage & per-diem"},
+    {step:"05", ti:"Delivery Order", de:"Release DO, confirm delivery appointment"},
+    {step:"06", ti:"Close & Invoice", de:"Reconcile charges, process invoice, file docs"}
+  ],
+  "Air Import": [
+    {step:"01", ti:"Flight Tracking", de:"Monitor MAWB/HAWB, confirm arrival ETA"},
+    {step:"02", ti:"Terminal Payments", de:"Settle airline/terminal charges via PayCargo / CargoSprint to release cargo"},
+    {step:"03", ti:"Warehouse Transfer", de:"Coordinate move to bonded / CFS warehouse where required"},
+    {step:"04", ti:"Arrival Notice", de:"Notify consignee, share docs & charges"},
+    {step:"05", ti:"Customs Clearance", de:"Coordinate entry (1C/1D/1F), resolve doc gaps"},
+    {step:"06", ti:"Recovery & Delivery", de:"Recover cargo from terminal, dispatch & confirm delivery"},
+    {step:"07", ti:"Billing", de:"Validate vendor charges, invoice, archive"}
+  ],
+  "Arrival Notice": [
+    {step:"01", ti:"Trigger", de:"Shipment hits arrival milestone in system"},
+    {step:"02", ti:"Validate", de:"Check charges, free time, consignee details"},
+    {step:"03", ti:"Generate", de:"Produce standardized AN from template"},
+    {step:"04", ti:"Send", de:"Distribute to customer + log timestamp"},
+    {step:"05", ti:"Follow-up", de:"Confirm receipt, track response SLA"}
+  ],
+  "Invoice Processing": [
+    {step:"01", ti:"Capture", de:"Receive vendor / carrier invoice"},
+    {step:"02", ti:"Match", de:"Reconcile against rates & shipment file"},
+    {step:"03", ti:"Flag", de:"Escalate discrepancies before approval"},
+    {step:"04", ti:"Post", de:"Enter to AP/AR, update ledger"},
+    {step:"05", ti:"Report", de:"Roll up to KPI / cost dashboard"}
+  ],
+  "Automation & Dashboards": [
+    {step:"01", ti:"Identify", de:"Spot repetitive, error-prone manual task"},
+    {step:"02", ti:"Map", de:"Document the current process as SOP"},
+    {step:"03", ti:"Build", de:"Create Google Sheets logic / formulas / scripts"},
+    {step:"04", ti:"Validate", de:"Test against real data, train the team"},
+    {step:"05", ti:"Monitor", de:"Track KPIs live, iterate on bottlenecks"}
+  ]
+};
+
+const FLOW_IMPACT = {
+  "Ocean Import":[{n:"↓ Demurrage",l:"Tighter terminal scheduling"},{n:"Faster",l:"AN-to-DO turnaround"},{n:"Audit-ready",l:"Standardized doc filing"}],
+  "Air Import":[{n:"On-time",l:"Arrival notices issued"},{n:"↓ Holds",l:"Cleaner customs entries"},{n:"Faster",l:"Cargo recovery"}],
+  "Arrival Notice":[{n:"0 missed",l:"Notices via templated flow"},{n:"SLA",l:"Tracked response times"},{n:"Consistent",l:"Every notice identical"}],
+  "Invoice Processing":[{n:"↑ Accuracy",l:"Charge reconciliation"},{n:"Fewer",l:"Billing disputes"},{n:"Visible",l:"Cost roll-ups"}],
+  "Automation & Dashboards":[{n:"Hours saved",l:"Per week, recurring"},{n:"Live KPIs",l:"Replaced manual reports"},{n:"Scalable",l:"Repeatable for new lanes"}]
+};
+
+const BIZ = [
+  {ic:"⚙️",h:"Operations as a System",p:"I treat every workflow as a system with inputs, steps, and failure points — then engineer out the weak links."},
+  {ic:"📈",h:"Efficiency",p:"Remove the step, then standardize it, then automate it. Speed should come from better process, not from rushing."},
+  {ic:"👥",h:"Team Scaling",p:"A team scales when knowledge lives in documentation, not in heads. I build ops that survive turnover."},
+  {ic:"🎓",h:"Training",p:"Clear SOPs and hands-on coaching make new operators productive fast and reduce dependency on any one person."},
+  {ic:"🤖",h:"Automation",p:"I automate the repetitive and error-prone first — the work that drains hours and quietly causes mistakes."},
+  {ic:"📐",h:"Standardization",p:"Consistency is a competitive advantage. Identical inputs and templates make output predictable and auditable."},
+  {ic:"✅",h:"Quality",p:"Quality is designed in through checks and validation, not inspected in after the fact."},
+  {ic:"📊",h:"Metrics",p:"If it isn't measured, it can't be improved. I build the KPIs that turn gut-feel into decisions."},
+  {ic:"🔁",h:"Continuous Improvement",p:"Every process is a draft. I review, measure, and refine in cycles rather than chasing a one-time fix."}
+];
+
+const PROJECTS = [
+  {ic:"🚀", h:"Process Onboarding & Training", tag:"Account Transition · SOPs", items:[
+    "Assisted in leading <b>onboarding of new customers</b>, understanding requirements and setting up tailored operational workflows aligned with service expectations.",
+    "Developed and implemented <b>SOPs</b> to ensure standardized processes and smooth transition of new accounts into daily operations.",
+    "Conducted <b>team training sessions</b> to align members with customer-specific requirements, workflows, and compliance standards.",
+    "Monitored initial execution closely, providing guidance and feedback to ensure <b>service accuracy, efficiency, and consistency</b>."
+  ]},
+  {ic:"🌐", h:"Cross-Border — TE & IE", tag:"In-Transit · Immediate Export · 7512", items:[
+    "Managed <b>in-transit shipments</b> arriving from Asia through the USA for immediate export.",
+    "Coordinated export booking verification, import document validation, and <b>7512 documentation</b> processing.",
+    "Oversaw transfers between import and export airlines, or to <b>bonded warehouse</b> for DG handling.",
+    "Dispatched shipments in compliance with <b>U.S. customs regulations</b> and export timelines."
+  ]},
+  {ic:"📑", h:"Booking Report & Pricing Management", tag:"Pricing · Reporting · Margin", items:[
+    "Maintained detailed <b>booking reports</b> for key accounts, ensuring accuracy of shipment details from origin/shippers.",
+    "Coordinated <b>air and ocean bookings</b> for terminating, in-transit, and cross-border shipments through the USA.",
+    "Worked closely with origin and customer teams to <b>finalize pricing</b>, aligning with margin goals and client needs.",
+    "Used <b>Google Sheets</b> to track booking status and streamline communication across internal and external stakeholders."
+  ]},
+  {ic:"❄️", h:"Special Project Shipments", tag:"E-Commerce · Perishable · Cold-Chain", items:[
+    "Handled <b>high-volume e-commerce imports</b>, processing 35+ shipments/day along with terminal fees & warehouse transfer.",
+    "Managed <b>IE operations for perishable goods (fruit)</b> requiring cold-chain logistics from South America to Asia via the USA.",
+    "Arranged <b>temperature-controlled trucking</b>, ensured timely dispatch, and managed 7512 documentation for re-exports.",
+    "Ensured <b>KPI alignment</b> in the internal system; monitored and enforced SOPs for time-sensitive, high-risk shipments."
+  ]}
+];
+
+const STATS = [
+  {n:12000,suf:"+",l:"Shipments coordinated",fmt:"k"},
+  {n:20,suf:"+",l:"Origin markets / countries"},
+  {n:14,suf:"",l:"Team members led"},
+  {n:20,suf:"+",l:"Dashboards & reports built"},
+  {n:35,suf:"+",l:"Peak shipments / day"},
+  {n:8,suf:"+",l:"Systems & platforms used"},
+  {n:100,suf:"%",l:"Doc & billing accuracy (~)"},
+  {n:3,suf:"+",l:"Years in operations"}
+];
+
+const LEAD = [
+  {num:"L1",h:"Mentoring",p:"Bringing newer operators up to speed and helping them own their lanes with confidence."},
+  {num:"L2",h:"Training",p:"Building the SOPs and walkthroughs that make onboarding fast and consistent."},
+  {num:"L3",h:"Ownership",p:"Taking responsibility for outcomes — not just tasks — and closing the loop on exceptions."},
+  {num:"L4",h:"Cross-functional Communication",p:"Bridging customers, customs, terminals, and carriers across time zones, clearly and proactively."},
+  {num:"L5",h:"Problem Solving",p:"Diagnosing root causes under time pressure and putting fixes in place that prevent repeats."},
+  {num:"L6",h:"Decision Making",p:"Making sound calls close to the work, escalating with context when stakes are high."}
+];
+
+const CERTS = [
+  {ic:"🚢",h:"CargoWise Certified Professional",iss:"WiseTech Academy",st:"done",stt:"Certified",link:"cert-cargowise.pdf"},
+  {ic:"🔗",h:"Chartered Supply Chain Professional (Affiliate)",iss:"BIHRM",st:"done",stt:"Affiliate",link:"cert-chartered-scp.pdf"},
+  {ic:"📦",h:"Certified in Supply Chain Practice (CSCP)",iss:"Alliance for Supply Chain Management",st:"done",stt:"Certified",link:"cert-cscp.pdf"}
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+// timeline
+const tl = document.getElementById('timeline');
+TIMELINE.forEach((t,i)=>{
+  const el = document.createElement('div');
+  el.className='tl-item'+(i===0?' open':'');
+  el.innerHTML = `
+    <div class="tl-head">
+      <div class="lft"><span class="role">${t.role}</span><span class="meta">${t.meta}</span></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="tl-body">
+      <p>${t.desc}</p>
+      <div class="fn-grid">${t.fns.map(f=>`<span>${f}</span>`).join('')}</div>
+    </div>`;
+  el.querySelector('.tl-head').addEventListener('click',()=>el.classList.toggle('open'));
+  tl.appendChild(el);
+});
+
+// capabilities
+const cg = document.getElementById('capGrid');
+const tierClass = {Advanced:'t-adv',Proficient:'t-prof',Working:'t-work'};
+CAPS.forEach(c=>{
+  const el=document.createElement('div');el.className='cap';
+  el.innerHTML=`
+    <div class="ct"><span class="name">${c.name}</span><span class="tier ${tierClass[c.tier]}">${c.tier}</span></div>
+    <div class="bar"><i data-lvl="${c.lvl}"></i></div>
+    <div class="rows">
+      <div class="row"><b>Experience</b><span>${c.proj}</span></div>
+      <div class="row"><b>Impact</b><span>${c.impact}</span></div>
+    </div>`;
+  cg.appendChild(el);
+});
+
+// flows
+const ft=document.getElementById('flowTabs'), fp=document.getElementById('flowPanels');
+Object.keys(FLOWS).forEach((k,i)=>{
+  const tab=document.createElement('div');tab.className='flow-tab'+(i===0?' active':'');tab.textContent=k;
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.flow-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.flow-panel').forEach(x=>x.classList.remove('active'));
+    tab.classList.add('active');document.getElementById('fp-'+i).classList.add('active');
+  });
+  ft.appendChild(tab);
+
+  const panel=document.createElement('div');panel.className='flow-panel'+(i===0?' active':'');panel.id='fp-'+i;
+  const nodes=FLOWS[k].map(n=>`<div class="fnode"><div class="step">STEP ${n.step}</div><div class="ti">${n.ti}</div><div class="de">${n.de}</div></div>`).join('<div class="farrow">→</div>');
+  const imp=(FLOW_IMPACT[k]||[]).map(x=>`<div class="imp"><div class="n">${x.n}</div><div class="l">${x.l}</div></div>`).join('');
+  panel.innerHTML=`<div class="flow-canvas"><div class="flow">${nodes}</div></div><div class="flow-impact">${imp}</div>`;
+  fp.appendChild(panel);
+});
+
+// projects
+const pg=document.getElementById('projGrid');
+PROJECTS.forEach(p=>{const el=document.createElement('div');el.className='proj';
+  el.innerHTML=`<div class="pt"><div class="pic">${p.ic}</div><h4>${p.h}</h4></div>
+    <span class="ptag">${p.tag}</span>
+    <ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  pg.appendChild(el);});
+
+// business
+const bg=document.getElementById('bizGrid');
+BIZ.forEach(b=>{const el=document.createElement('div');el.className='biz';el.innerHTML=`<div class="ic">${b.ic}</div><h4>${b.h}</h4><p>${b.p}</p>`;bg.appendChild(el);});
+
+// stats
+const sg=document.getElementById('statGrid');
+STATS.forEach(s=>{const el=document.createElement('div');el.className='statc';
+  el.innerHTML=`<div class="n" data-count="${s.n}" data-suffix="${s.suf}" ${s.fmt?'data-fmt="'+s.fmt+'"':''}>0</div><div class="l">${s.l}</div>`;sg.appendChild(el);});
+
+// leadership
+const lg=document.getElementById('leadGrid');
+LEAD.forEach(l=>{const el=document.createElement('div');el.className='lead';el.innerHTML=`<div class="num">// ${l.num}</div><h4>${l.h}</h4><p>${l.p}</p>`;lg.appendChild(el);});
+
+// certs
+const ceg=document.getElementById('certGrid');
+CERTS.forEach(c=>{const el=document.createElement('a');el.className='cert';el.href=c.link;el.target='_blank';el.rel='noopener';
+  el.innerHTML=`<div class="badge">${c.ic}</div><div><h4>${c.h}</h4><div class="iss">${c.iss}</div><div class="cert-tags"><span class="st st-${c.st}">${c.stt}</span><span class="st cert-view">View certificate ↗</span></div></div>`;ceg.appendChild(el);});
+
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* ============================================================
+   INTERACTIONS
+   ============================================================ */
+// nav scroll
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>30));
+// burger
+document.getElementById('burger').addEventListener('click',()=>document.getElementById('navlinks').classList.toggle('mobile-open'));
+document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('mobile-open')));
+
+// reveal + counters via IntersectionObserver
+const fmtNum=(v,fmt)=>{
+  if(fmt==='k' && v>=1000) return (v/1000)+'k';
+  return v.toLocaleString();
+};
+function animateCount(el){
+  const target=+el.dataset.count, suf=el.dataset.suffix||'', fmt=el.dataset.fmt||'';
+  const dur=1400, t0=performance.now();
+  function tick(now){
+    const p=Math.min((now-t0)/dur,1);
+    const eased=1-Math.pow(1-p,3);
+    const val=Math.round(target*eased);
+    el.textContent=fmtNum(val,fmt)+suf;
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.classList.add('in');
+      en.target.querySelectorAll('[data-count]').forEach(c=>{if(!c.dataset.done){c.dataset.done=1;animateCount(c);}});
+      en.target.querySelectorAll('.bar i[data-lvl]').forEach(b=>b.style.width=b.dataset.lvl+'%');
+      io.unobserve(en.target);
+    }
+  });
+},{threshold:.18});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// also observe hero stats + cap grid (not .reveal wrapped for counts)
+[document.getElementById('heroStats'),document.getElementById('capGrid'),document.getElementById('statGrid')].forEach(el=>{if(el)io.observe(el);});
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+function mkCharts(){
+  if(typeof Chart==='undefined')return;
+  Chart.defaults.color='#93a0bb';
+  Chart.defaults.font.family="'Inter',sans-serif";
+  Chart.defaults.borderColor='rgba(120,140,180,0.12)';
+
+  new Chart(document.getElementById('chartThroughput'),{
+    type:'bar',
+    data:{labels:['Doc Accuracy','On-Time AN','DO Turnaround','Exception Resolve','Invoice Match'],
+      datasets:[
+        {label:'Before',data:[78,72,65,60,80],backgroundColor:'rgba(148,160,190,0.35)',borderRadius:6,barPercentage:.6},
+        {label:'After',data:[96,95,88,90,97],backgroundColor:'rgba(34,211,238,0.85)',borderRadius:6,barPercentage:.6}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}}},
+      scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(120,140,180,0.1)'}},x:{grid:{display:false}}}}
+  });
+
+  new Chart(document.getElementById('chartMix'),{
+    type:'doughnut',
+    data:{labels:['Import Coordination','Customs & Docs','Customer Service','Finance / Invoicing','Process & Automation'],
+      datasets:[{data:[34,22,18,14,12],
+        backgroundColor:['#22d3ee','#3b82f6','#6366f1','#2dd4bf','#fbbf24'],borderColor:'#05070d',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{position:'right',labels:{boxWidth:10,usePointStyle:true,padding:12,font:{size:11}}}}}
+  });
+}
+if(document.readyState!=='loading')mkCharts();else document.addEventListener('DOMContentLoaded',mkCharts);
+</script>
+</body>
+</html>
